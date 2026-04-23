@@ -5,6 +5,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Scanner;
 
 public class KnockKnockServer {
 
@@ -69,7 +70,13 @@ public class KnockKnockServer {
             String outputLine;
 
             do {
-                outputLine = processInput(inputLine); // state machine produces response
+                outputLine = processInput(inputLine);
+                if(inputLine != null) {
+                    System.out.println(inputLine);
+                    Thread n = new Thread();
+                    n.start();
+                }
+                // state machine produces response
                 out.println(outputLine);              // send response to client
                 if(outputLine.equals(BYE)) {
                     break;                            // conversation over, exit loop
@@ -86,18 +93,12 @@ public class KnockKnockServer {
             String output = null;
             switch (state) {
                 case WAITING: // initial state: start the joke
-                    output = "Knock! Knock!";
+                    output = "Type Something!";
                     state = State.SENT_KNOCK_KNOCK;
                     break;
                 case SENT_KNOCK_KNOCK: // waiting for "Who's there?"
-                    if(input.equalsIgnoreCase("Who's there?")) {
-                        output = clues[currentJoke];
-                        state = State.SENT_CLUE;
-                    } else {
-                        output =
-                                "You're supposed to say \"Who's there?\"! " +
-                                        "Try again. Knock! Knock!";
-                    }
+                    Scanner s = new Scanner(System.in);
+                    output = s.next();
                     break;
                 case SENT_CLUE: // waiting for "clue who?"
                     if(input.equalsIgnoreCase(clues[currentJoke] + " who?")) {
